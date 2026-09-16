@@ -1,5 +1,5 @@
-
-        <!--begin::App Content Header-->
+<main>
+<!--begin::App Content Header-->
         <div class="app-content-header">
           <!--begin::Container-->
           <div class="container-fluid">
@@ -18,6 +18,26 @@
               </div>
             </div>
             <!--end::Row-->
+
+            {{-- ALERTA SUCESSO --}} 
+            @if(session('suceso')){
+              <div class="alert alert-success" role="alert">
+                 <i class="bi bi-check-circle-fill"></i>
+                {{session('sucesso')}}
+             
+            }
+            @endif
+             </div>
+
+             {{-- ALERTA ERRO --}} 
+            @if(session('erro')){
+              <div class="alert alert-success" role="alert">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                {{session('erro')}}
+            }
+            @endif
+              </div>
+  
           </div>
           <!--end::Container-->
         </div>
@@ -53,10 +73,10 @@
                           </div>
                           <select id="user-role-filter" class="form-select form-select-sm w-auto" aria-label="Filter by role">
                             <option value="all" selected="">Todos</option>
-                            <option value="aativo">Ativos</option>
+                            <option value="ativo">Ativos</option>
                             <option value="inativo">Inativos</option>
                           </select>
-                          <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modal-add-user">
+                          <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modal-add-banner">
                             <i class="bi bi-person-plus-fill me-1" aria-hidden="true"> </i>
                             Novo Banner
                           </button>
@@ -209,45 +229,82 @@
             <!--end::Row-->
 
             <!--begin::Add User Modal-->
-            <div class="modal fade" id="modal-add-user" tabindex="-1" aria-labelledby="modal-add-user-label" aria-hidden="true">
+            <div class="modal fade" id="modal-add-banner" tabindex="-1" aria-labelledby="modal-add-banner-label" aria-hidden="true">
               <div class="modal-dialog">
                 <div class="modal-content">
-                  <form>
+
+                  {{-- FORMA DE CADASTRO --}}
+                  <form
+                    action="{{ route('admin.banner.store') }}"
+                    method="POST"
+                    enctype="multipart/form-data"> {{-- só quando tiver arquivo --}}
+                    @csrf  
+                    
                     <div class="modal-header">
-                      <h5 class="modal-title" id="modal-add-user-label">Add new banner</h5>
-                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      <h5
+                       class="modal-title"
+                        id="modal-add-banner-label"
+                        >Cadastrar novo banner</h5>
+                      <button
+                       type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                         aria-label="Close">
+                        </button>
                     </div>
+
                     <div class="modal-body">
                       <div class="mb-3">
-                        <label for="new-user-name" class="form-label"> Full name <span class="required-indicator sr-only"> (required)</span></label>
-                        <input type="text" class="form-control" id="new-user-name" placeholder="e.g. Jane Doe" required="">
+                        <label for="new-banner-name" class="form-label"> Título Banner</label>
+                        <input 
+                        type="text" 
+                        class="form-control"
+                        id="new-banner-name"
+                        placeholder="Promoção de Verão"
+                        required
+                        name="titulo_banner"
+                        >
                       </div>
+
                       <div class="mb-3">
-                        <label for="new-user-email" class="form-label"> Email address <span class="required-indicator sr-only"> (required)</span></label>
-                        <input type="email" class="form-control" id="new-user-email" placeholder="name@example.com" required="">
-                        <div class="form-text">The invitation will be sent to this address.</div>
-                      </div>
+
+                        <label for="img-banner" class="form-label"> Selecione uma imagem </label>
+                        <input 
+                        type="file" 
+                        class="form-control"
+                        id="img-banner"
+                        name="imagem_banner"
+                        accept="image/*"
+                        required />
+
+                      <label for="img-banner" class="banner-upload">
+
+                        <img id="ver-banner" src="{{ asset('barista/assets/admin/sem-banner.svg')}}" 
+                        alt="Selecione uma imagem para o banner">
+
+                        <div class="banner-upload">
+                          <i class="bi bi-image"></i>
+                          <span>Clique para selecionar o banner</span>
+                        </div>
+
+                      </label>
+
+                       </div>
+
                       <div class="mb-3">
-                        <label for="new-user-role" class="form-label"> Role </label>
-                        <select id="new-user-role" class="form-select">
-                          <option selected="">Subscriber</option>
-                          <option>Author</option>
-                          <option>Editor</option>
-                          <option>Administrator</option>
+                        <label for="new-banner-role" class="form-label"> Status </label>
+                        <select id="new-banner-role" class="form-select" name="status_banner">
+                          <option value="ATIVO">Ativo</option>
+                          <option value="INATIVO">Inativo</option>
                         </select>
                       </div>
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="new-user-welcome" checked="">
-                        <label class="form-check-label" for="new-user-welcome">
-                          Send a welcome email with login details
-                        </label>
-                      </div>
+                    
                     </div>
                     <div class="modal-footer">
                       <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                        Cancel
+                        Cancelar
                       </button>
-                      <button type="submit" class="btn btn-primary">Create banner</button>
+                      <button type="submit" class="btn btn-primary">Salvar</button>
                     </div>
                   </form>
                 </div>
@@ -285,3 +342,21 @@
           <!--end::Container-->
         </div>
         <!--end::App Content-->
+</main>
+
+<script>
+    const inputBanner = document.getElementById('img-banner');
+    const previewBanner = document.getElementById('ver-banner');
+ 
+    inputBanner.addEventListener('change', function() {
+ 
+        const arquivo = this.files[0];
+ 
+        if (arquivo) {
+ 
+            previewBanner.src = URL.createObjectURL(arquivo);
+ 
+        }
+ 
+    });
+</script>

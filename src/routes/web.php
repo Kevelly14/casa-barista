@@ -34,13 +34,39 @@ Route::get('/contato', [ContatoController::class, 'contato'])->name('contato');
 
 //Conteúdo do DASHBOARD
 //Estrutura para a área adminstrativa
-Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+Route::prefix('admin')->group(function (){
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
 
-Route::get('/admin/banners', [BannerController::class, 'index'])->name('admin.banner.index');
-Route::get('/admin/galeria', [GaleriaController::class, 'index'])->name('admin.galeria.index');
-Route::get('/admin/depoimento', [DepoimentoController::class, 'index'])->name('admin.depoimento.index');
-Route::get('/admin/produto', [ProdutoController::class, 'index'])->name('admin.produto.index');
-Route::get('/admin/categoria', [CategoriaController::class, 'index'])->name('admin.categoria.index');
+    // CRUD BANNER
+    Route::get('/banners', [BannerController::class, 'index'])->name('admin.banner.index'); //Listar Banner
+    Route::post('/banners', [BannerController::class, 'store'])->name('admin.banner.store');// Cadastrar Banner
+    Route::get('/banners/{id}/editar', [BannerController::class, 'edit'])->name('admin.banner.edit');//Abrir o from de Editar banner
+    Route::put('/banners/{id}', [BannerController::class, 'update'])->name('admin.banner.update');//Atualizar Banner
+    Route::patch('/banners/{id}/status', [BannerController::class, 'status'])->name('admin.banner.status');// Ativar ou Desativar Banner
+
+    // CRUD GALERIA
+    Route::get('/admin/galeria', [GaleriaController::class, 'index'])->name('admin.galeria.index');
+
+    // CRUD PRODUTO
+    Route::get('/admin/produto', [ProdutoController::class, 'index'])->name('admin.produto.index');
+
+    // CRUD CATEGORIA
+    Route::get('/admin/categoria', [CategoriaController::class, 'index'])->name('admin.categoria.index');
+
+    // CRUD DEPOIMENTO
+    Route::get('/admin/depoimento', [DepoimentoController::class, 'index'])->name('admin.depoimento.index');
+
+    // CRUD CLIENTE
+
+    // CRUD USUÁRIO
+
+    // CRUD LINHA TEMPO
+
+    // CRUD NEWSLWLETTER
+    
+});
+
+
 Route::get('/admin/cliente', [ClienteControler::class, 'index'])->name('admin.cliente.index');
 Route::get('/admin/usuario', [UsuarioController::class, 'index'])->name('admin.usuario.index');
 Route::get('/admin/linha_do_tempo', [Linha_tempoController::class, 'index'])->name('admin.linha_tempo.index');
