@@ -90,8 +90,7 @@ class BannerController extends Controller{
     ->route('admin.banner.index')
     ->with('sucesso', 'Banner: ' . $banner->titulo_banner . ' foi cadastrado com sucesso!');
 
-
-    }catch(\Throwlable $erro){
+    } catch (\Throwable $erro) {
 
       DB::rollBack();
 
@@ -112,6 +111,133 @@ class BannerController extends Controller{
     
     
     
+  }
+
+  // ATUALIZAR BANNER
+  public function update(Request $request, int $id){
+
+    // 1- Validar os dados
+    $dados = $request->validate([
+      'titulo_banner' => 'required|max:50',
+      'imagem_banner' => 'required|image|mimes:jpg,png,webp,jpeg|max:4096', 
+      'status_banner' => 'required|in:ATIVO,INATIVO'
+    ]);
+
+    // 2 - buscar o banner
+    $banner = Banner::findOrFail($id);
+
+  try {
+
+      // Título atual
+     $tituloSlug = Str::slug($dados['titulo_banner']);
+
+     // nome da pasta
+     $pasta = public_path('barista/assets/benner');
+
+     // Caminho salvo no banco
+     $caminhoArquivo = $banner->imagem_banner;
+
+     // Caminho físico da imagem atual
+     $imgAntiga = public_path('barista/assets' . $banner->imagem_banner);
+
+     // CASO 1: NOVA IMAGEM
+     if($request->hashFile('imagem_banner')){
+
+      $imagem = $request->file('imagem_banner');
+
+      $extensao = strtolower($imagem->getClientOriginalExtension());
+
+      $nomeImg = $tituloSlug . '_' . $banner->id_banner . '.' . $extensao;
+
+      // Excluir a imagem anterior
+      if(file_exists($imgAntiga)){
+        unlink($imgAntiga);
+      }
+
+      // Salva a nova imagem
+      $imagem->move($pasta, $nomeImg);
+
+      $caminhoArquivo = 'banner/' . $nomeImg;
+
+     }elseif($banner->titulo_banner !== $request->titulo_banner){
+      // CASO 2 - MUDOU SOMENTE O NOME
+
+       $extensao =pathinfo($banner->titulo_banner, PATHINFO_EXTENSION);
+
+       $nomeImg = $tituloSlug . '_' . $banner->id_banner ; '.' . $extensao;
+
+       $novaImagem = public_path('barista/assets/banner' . $nomeImg);
+
+       if(file_exists($imgAntiga)){
+
+        rename(
+          $imgAntiga,
+          $novaImagem
+        );
+
+        $caminhoArquivo = 'banner/' . $nomeImg;
+
+    }
+
+     }
+
+     // ATUALIZA NO BANCO
+    $banner->update([
+      'titulo_banner' => $dados['titulo_banner'],
+      'imagem_banner' => $caminhoArquivo,
+      'status_banner' => $dados['status_banner'],
+    ]);
+
+    //  Voltar e enviar uma mensagem 
+    return redirect()
+    ->route('admin.banner.index')
+    ->with('sucesso', 'Banner: ' . $banner->titulo_banner . ' foi atualizado com sucesso!');
+
+  } catch (\Throwable $erro) {
+
+      report($erro);
+
+      return redirect()
+        ->back()
+        ->with('erro', 'Não foi possível atualizar o banner. Tente mais tarde!');
+
+  }
+
+  } // FIM DO METODO UPDATE
+
+
+  // ATIVAR E DESATIVAR O BANNER
+  public function status(Request $request, int $id){
+
+    try{
+
+      $banner = Banner::findOrFail($id);
+
+      $novoStatus = $banner->status_banner === 'ATIVO' ? 'INATIVO' : 'ATIVO';
+
+      // ATUALIZA NO BANCO
+      $banner->update([
+      'status_banner' => $novoStatus,
+    ]);
+
+    $mensagem = $novoStatus === 'ATIVO' ? 'Banner ativado com sucesso' : 'Banner desativado com sucesso';
+
+    //  Voltar para a listagem
+    return redirect()
+    ->route('admin.banner.index')
+    ->with('sucesso', $mensagem);
+
+
+    } catch(\Throwable $erro){
+
+      report($erro);
+
+      return redirect()
+        ->back()
+        ->with('erro', 'Não foi possível aterar o status do banner. Tente mais tarde!');
+
+    }
+
   }
 
 }

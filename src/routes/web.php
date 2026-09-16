@@ -40,9 +40,9 @@ Route::prefix('admin')->group(function (){
     // CRUD BANNER
     Route::get('/banners', [BannerController::class, 'index'])->name('admin.banner.index'); //Listar Banner
     Route::post('/banners', [BannerController::class, 'store'])->name('admin.banner.store');// Cadastrar Banner
-    Route::get('/banners/{id}/editar', [BannerController::class, 'edit'])->name('admin.banner.edit');//Abrir o from de Editar banner
+    //Route::get('/banners/{id}/editar', [BannerController::class, 'edit'])->name('admin.banner.edit');//Abrir o from de Editar banner
     Route::put('/banners/{id}', [BannerController::class, 'update'])->name('admin.banner.update');//Atualizar Banner
-    Route::patch('/banners/{id}/status', [BannerController::class, 'status'])->name('admin.banner.status');// Ativar ou Desativar Banner
+    Route::patch('/banners/{id}', [BannerController::class, 'status'])->name('admin.banner.status');// Ativar ou Desativar Banner
 
     // CRUD GALERIA
     Route::get('/admin/galeria', [GaleriaController::class, 'index'])->name('admin.galeria.index');
