@@ -105,21 +105,17 @@ class BannerController extends Controller{
         ->withInput()
         ->with('erro', 'Não foi possível cadastrar o banner. Tente mais tarde!');
 
-
-
     }
-    
-    
     
   }
 
-  // ATUALIZAR BANNER
+  // ATUALIZAR BANNER: U
   public function update(Request $request, int $id){
 
     // 1- Validar os dados
     $dados = $request->validate([
       'titulo_banner' => 'required|max:50',
-      'imagem_banner' => 'required|image|mimes:jpg,png,webp,jpeg|max:4096', 
+      'imagem_banner' => 'nullable|image|mimes:jpg,png,webp,jpeg|max:4096', 
       'status_banner' => 'required|in:ATIVO,INATIVO'
     ]);
 
@@ -132,16 +128,16 @@ class BannerController extends Controller{
      $tituloSlug = Str::slug($dados['titulo_banner']);
 
      // nome da pasta
-     $pasta = public_path('barista/assets/benner');
+     $pasta = public_path('barista/assets/banner');
 
      // Caminho salvo no banco
      $caminhoArquivo = $banner->imagem_banner;
 
      // Caminho físico da imagem atual
-     $imgAntiga = public_path('barista/assets' . $banner->imagem_banner);
+     $imgAntiga = public_path('barista/assets/' . $banner->imagem_banner);
 
      // CASO 1: NOVA IMAGEM
-     if($request->hashFile('imagem_banner')){
+     if($request->hasFile('imagem_banner')){
 
       $imagem = $request->file('imagem_banner');
 
@@ -160,13 +156,13 @@ class BannerController extends Controller{
       $caminhoArquivo = 'banner/' . $nomeImg;
 
      }elseif($banner->titulo_banner !== $request->titulo_banner){
+
       // CASO 2 - MUDOU SOMENTE O NOME
+       $extensao =pathinfo($banner->imagem_banner, PATHINFO_EXTENSION);
 
-       $extensao =pathinfo($banner->titulo_banner, PATHINFO_EXTENSION);
+       $nomeImg = $tituloSlug . '_' . $banner->id_banner . '.' . $extensao;
 
-       $nomeImg = $tituloSlug . '_' . $banner->id_banner ; '.' . $extensao;
-
-       $novaImagem = public_path('barista/assets/banner' . $nomeImg);
+       $novaImagem = public_path('barista/assets/banner/' . $nomeImg);
 
        if(file_exists($imgAntiga)){
 
