@@ -19,6 +19,8 @@ use App\Http\Controllers\Admin\ProdutoController;
 use App\Http\Controllers\Admin\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\Auth\LoginController;
+
 
 
 Route::get('/', [HomeController::class, 'home'])->name('home');
@@ -32,42 +34,174 @@ Route::get('/contato', [ContatoController::class, 'contato'])->name('contato');
 
 
 
-//Conteúdo do DASHBOARD
-//Estrutura para a área adminstrativa
-Route::prefix('admin')->group(function (){
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+/*
+|--------------------------------------------------------------------------
+| LOGIN
+|--------------------------------------------------------------------------
+|
+| O middleware guest permite acessar estas rotas somente quando o usuário NÃO está autenticado.
+|
+*/
 
-    // CRUD BANNER
-    Route::get('/banners', [BannerController::class, 'index'])->name('admin.banner.index'); //Listar Banner
-    Route::post('/banners', [BannerController::class, 'store'])->name('admin.banner.store');// Cadastrar Banner
-    //Route::get('/banners/{id}/editar', [BannerController::class, 'edit'])->name('admin.banner.edit');//Abrir o from de Editar banner
-    Route::put('/banners/{id}', [BannerController::class, 'update'])->name('admin.banner.update');//Atualizar Banner
-    Route::patch('/banners/{id}', [BannerController::class, 'status'])->name('admin.banner.status');// Ativar ou Desativar Banner
+Route::middleware('guest')->group(function () {
 
-    // CRUD GALERIA
-    Route::get('/admin/galeria', [GaleriaController::class, 'index'])->name('admin.galeria.index');
+    // Exibir tela de login
+    Route::get('/login', [LoginController::class, 'index'])
+        ->name('login');
 
-    // CRUD PRODUTO
-    Route::get('/admin/produto', [ProdutoController::class, 'index'])->name('admin.produto.index');
+    // Processar login
+    Route::post('/login', [LoginController::class, 'login'])
+        ->name('login.auth');
 
-    // CRUD CATEGORIA
-    Route::get('/admin/categoria', [CategoriaController::class, 'index'])->name('admin.categoria.index');
-
-    // CRUD DEPOIMENTO
-    Route::get('/admin/depoimento', [DepoimentoController::class, 'index'])->name('admin.depoimento.index');
-
-    // CRUD CLIENTE
-
-    // CRUD USUÁRIO
-
-    // CRUD LINHA TEMPO
-
-    // CRUD NEWSLWLETTER
-    
 });
 
 
-Route::get('/admin/cliente', [ClienteControler::class, 'index'])->name('admin.cliente.index');
-Route::get('/admin/usuario', [UsuarioController::class, 'index'])->name('admin.usuario.index');
-Route::get('/admin/linha_do_tempo', [Linha_tempoController::class, 'index'])->name('admin.linha_tempo.index');
-Route::get('/admin/newsletter', [NewsController::class, 'index'])->name('admin.newsletter.index');
+/*
+|--------------------------------------------------------------------------
+| ÁREA RESTRITA
+|--------------------------------------------------------------------------
+|
+| Todas as rotas deste grupo exigem autenticação.
+|
+*/
+
+Route::middleware('auth')->group(function () {
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DASHBOARD
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])
+        ->name('dashboard');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | LOGOUT
+    |--------------------------------------------------------------------------
+    */
+
+    Route::post('/logout', [LoginController::class, 'logout'])
+        ->name('logout');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ROTAS ADMINISTRATIVAS
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('admin')->group(function () {
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CRUD BANNER
+        |--------------------------------------------------------------------------
+        */
+
+        // Listar banners
+        Route::get('/banner', [BannerController::class, 'index'])
+            ->name('admin.banner.index');
+
+        // Cadastrar banner
+        Route::post('/banner', [BannerController::class, 'store'])
+            ->name('admin.banner.store');
+
+        // Editar banner
+        // Route::get('/banner/{id}/editar', [BannerController::class, 'edit'])
+        //     ->name('admin.banner.edit');
+
+        // Atualizar banner
+        Route::put('/banner/{id}', [BannerController::class, 'update'])
+            ->name('admin.banner.update');
+
+        // Ativar / desativar banner
+        Route::patch('/banner/{id}', [BannerController::class, 'status'])
+            ->name('admin.banner.status');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CRUD GALERIA
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/galeria', [GaleriaController::class, 'index'])
+            ->name('admin.galeria.index');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CRUD PRODUTO
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/produto', [ProdutoController::class, 'index'])
+            ->name('admin.produto.index');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CRUD CATEGORIA
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/categoria', [CategoriaController::class, 'index'])
+            ->name('admin.categoria.index');
+
+
+              /*
+        |--------------------------------------------------------------------------
+        | CRUD CLIENTE
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/cliente', [ClienteControler::class, 'index'])
+            ->name('admin.cliente.index');
+
+                   /*
+        |--------------------------------------------------------------------------
+        | CRUD USUARIO
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/usuario', [UsuarioController::class, 'index'])
+            ->name('admin.usuario.index');
+
+                        /*
+        |--------------------------------------------------------------------------
+        | CRUD DEPOIMENTO
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/depoimento', [DepoimentoController::class, 'index'])
+            ->name('admin.depoimento.index');
+
+                             /*
+        |--------------------------------------------------------------------------
+        | CRUD LINHA TEMPO
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/linha_tempo', [DepoimentoController::class, 'index'])
+            ->name('admin.linha_tempo.index');
+
+                                         /*
+        |--------------------------------------------------------------------------
+        | CRUD NEWSLETTER       
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/newsletter', [NewsController::class, 'index'])
+            ->name('admin.newsletter.index');
+
+
+    });
+
+    
+
+});

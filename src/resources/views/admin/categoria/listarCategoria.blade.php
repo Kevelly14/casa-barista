@@ -110,6 +110,7 @@
                               </span>
                               @endif
                             </td>
+                            
                             {{--Ações--}}
                             <td class="text-end">
                               <div class="btn-group btn-group-sm">

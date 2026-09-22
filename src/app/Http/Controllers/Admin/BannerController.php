@@ -25,7 +25,6 @@ class BannerController extends Controller{
 
   //CADASTRAR BANNER
   public function store(Request $request){
-
    
     // 1- Validar os dados
     $dados = $request->validate([
