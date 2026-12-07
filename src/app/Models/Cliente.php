@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
-use illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Laravel\Sanctum\HasApiTokens;
 
-Class Cliente extends Model{
 
+Class Cliente extends Authenticatable{
+
+    use HasApiTokens;
     protected $table = 'tbl_cliente';
     protected $primaryKey = 'id_cliente';
     public $timestamps = true;
@@ -21,10 +24,33 @@ Class Cliente extends Model{
         'status_cliente',
     ];
 
+    protected $hidden = [
+        'senha_cliente',
+    ];
+
+    protected function casts(): array
+    {
+        return[
+            'senha_cliente' => 'hashed',
+        ];
+    }
+
+    public function getAuthPasswordName(): string
+    {
+        return 'senha_cliente';
+    }
+
+    public function getAuthPassword()
+    {
+        return $this->senha_cliente;
+    }
+
     // Relacionameto um CLIENTE pertence a muitos DEPOIMENTOS
     // hasMany = muitos
     public function ClienteDepoimento(){
-        return $this->hasMany(Depoimento::class, 'id_cliente', 'id_cliente');
+        return $this->hasMany(Depoimento::class, 
+        'id_cliente', 
+        'id_cliente'
+    );
     }
-    
 }
