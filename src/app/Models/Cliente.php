@@ -35,16 +35,19 @@ Class Cliente extends Authenticatable{
         ];
     }
 
+    // Informa qual campo guarda a senha do cliente
     public function getAuthPasswordName(): string
     {
         return 'senha_cliente';
     }
 
+    // Busca a senha do cliente
     public function getAuthPassword()
     {
         return $this->senha_cliente;
     }
 
+    // Mostra os depoimentos relacionados ao cliente
     // Relacionameto um CLIENTE pertence a muitos DEPOIMENTOS
     // hasMany = muitos
     public function ClienteDepoimento(){

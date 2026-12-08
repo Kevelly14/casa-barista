@@ -9,15 +9,15 @@ use App\Http\Controllers\Api\V1\PerfilController;
 
 
 Route::prefix('v1')->group(function (){
-    // APIs púbicas existentes
+    // APIs púbicas existentes, não precisa de login
     Route::get('/status', [StatusController::class, 'index']);
     Route::get('/produto', [ProdutoController::class, 'index']);
 
-    // Login público com limite de tentativas
+    // Login público com limite de tentativas, precisa do token
     Route::post('/auth/login', [AuthController::class, 'login'])
     ->middleware('throttle:5,1');
 
-    // Requer token Sanctum válido
+    // Requer token Sanctum válido, consulta e valida o perfil
     Route::middleware('auth:sanctum')->group(function (){
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
