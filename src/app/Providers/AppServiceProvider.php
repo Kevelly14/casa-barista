@@ -15,6 +15,10 @@ use App\Models\Venda;
 use Illuminate\Support\ServiceProvider;
 //use Illuminate\View\View;
 use Illuminate\Support\Facades\View;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -198,5 +202,43 @@ class AppServiceProvider extends ServiceProvider
             $view->with(compact('qtdeMensagensNovas', 'mensagensNovas', 'notificacoes', 'qtdeNotificacoes'));
 
         });
+
+
+        // Limitar as solicitações de recuperação de senha
+        RateLimiter::for('rec-s', function (Request $request) {
+            return [
+                // Máximo de 5 solicitações por minuto por IP
+                Limit::perMinute(5)->by('ip:' . $request->ip()),
+
+                // Máximo de 5 solicitações por hora por e-mail
+                Limit::perHour(5)->by(
+                    'email:' . Str::lower((string) $request->input('email'))
+                ),
+            ];
+        });
+
+        // Limitar tentativas de validação do código
+        RateLimiter::for('rec-v', function (Request $request) {
+            return [
+                Limit::perMinute(10)->by(
+                    'ip:' . $request->ip()
+                ),
+
+                Limit::perMinute(10)->by(
+                    'email:' . Str::lower(
+                        (string) $request->input('email')
+                    )
+                ),
+            ];
+        });
+
+
+        // Limitar tentativas de redefinição de senha
+        RateLimiter::for('rec-r', function (Request $request) {
+            return Limit::perMinute(10)->by(
+                'ip:' . $request->ip()
+            );
+        });
     }
 }
+
